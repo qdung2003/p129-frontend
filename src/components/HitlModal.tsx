@@ -357,7 +357,7 @@ export function HitlModal({
                 </button>
                 <button type="button" className="btn btn--success"
                   onClick={() => { setError(null); setReviewed(proposals); setStep("confirm"); }}>
-                  <CheckIcon size={16} /> {proposals.length ? "Đồng ý" : "Xác nhận đã xem"}
+                  <CheckIcon size={16} /> {proposals.length ? "Đồng ý" : "Duyệt hành động"}
                 </button>
               </>
             ) : (
