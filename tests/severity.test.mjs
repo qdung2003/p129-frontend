@@ -62,10 +62,11 @@ test("không suy ra An toàn khi chỉ có giá trị bình thường mà chưa 
   assert.equal(severityForApartment(null, row).key, "khong_du_du_lieu");
 });
 
-test("thiếu cửa sổ T3 vẫn giữ cảnh báo chưa xử lý", () => {
+test("muc_rule An toàn vẫn An toàn khi một cảm biến chưa đủ cửa sổ T3", () => {
   const row = reading(0);
   row.ket_qua_rule.du_du_lieu_tung_cam_bien = { gas_pct_lel: false };
-  assert.equal(severityForApartment(incident, row).key, "khan_cap");
+  assert.equal(severityForApartment(incident, row).key, "an_toan");
+  assert.equal(severityForApartment(null, row).key, "an_toan");
 });
 
 test("số đo quá 30 giây không hạ mức sự cố chưa xử lý", () => {

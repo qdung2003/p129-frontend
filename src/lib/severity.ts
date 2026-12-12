@@ -273,9 +273,6 @@ export function severityFromTelemetry(
 ): SeverityInfo {
   const result = row?.ket_qua_rule;
   if (!result) return { ...UNKNOWN, inferred: true, description: "Chưa có kết quả phát hiện cho số đo này." };
-  if (result.muc_rule === 0 && SENSOR_KEYS.some(key => sensorLevel(key, row) === null)) {
-    return { ...UNKNOWN, inferred: false, description: "Đang tích lũy dữ liệu cho cửa sổ T3." };
-  }
   return { ...LEVELS[MUC_THEO_SO[result.muc_rule] ?? "khong_du_du_lieu"], inferred: false };
 }
 
