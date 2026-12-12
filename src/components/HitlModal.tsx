@@ -370,10 +370,12 @@ export function HitlModal({
                 <button type="button" className={`btn ${step === "confirm" ? "btn--success" : "btn--primary"}`}
                   disabled={pending !== null || proposalsChanged || (step === "reject" && !reason.trim())}
                   onClick={() => void decide(step === "confirm" ? "approve" : "reject")}>
-                  {pending ? <span className="spinner" aria-hidden="true" /> : null}
-                  {pending
-                    ? "Đang gửi..."
-                    : step === "confirm" ? "Đồng ý" : "Xác nhận từ chối"}
+                  {pending ? <span className="spinner" aria-hidden="true" /> : step === "confirm" ? <CheckIcon size={16} /> : null}
+                  <span>
+                    {pending
+                      ? "Đang gửi..."
+                      : step === "confirm" ? "Đồng ý" : "Xác nhận từ chối"}
+                  </span>
                 </button>
               </>
             )}

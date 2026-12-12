@@ -1737,7 +1737,14 @@ p {
 }
 
 .modal__actions .btn {
+  flex: 0 0 auto;
+  min-width: 7.5rem;
+  overflow: visible;
   white-space: nowrap;
+}
+
+.modal__actions .btn--success {
+  color: #fff;
 }
 
 .spinner {
