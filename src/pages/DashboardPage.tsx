@@ -40,7 +40,6 @@ import {
 import { incidentReason, readingEvidence } from "../lib/incidentReason";
 import {
   isAlertKey,
-  lastEvidenceTime,
   sensorDetectionNote,
   sensorLevel,
   severityForApartment,
@@ -195,21 +194,26 @@ function ApartmentDashboard({ apartment, incidents }: { apartment: string; incid
   const currentReading = liveReading && !isTelemetryStale(liveReading.thoi_gian) ? liveReading : null;
   const severity = severityForApartment(newestIncident, currentReading);
   const readingSeverity = severityFromTelemetry(currentReading);
-  const guidance = readingSeverity.key === "khan_cap" ? readingSeverity : severity;
-  const highTelemetry = !newestIncident && isAlertKey(severity.key);
+  const guidance = isAlertKey(severity.key)
+    ? (readingSeverity.key === "khan_cap" ? readingSeverity : severity)
+    : readingSeverity;
+  const highTelemetry = isAlertKey(severity.key);
   const critical = guidance.key === "khan_cap";
 
   let bannerTitle: string;
   let bannerDescription: string;
 
-  if (newestIncident) {
-    bannerTitle =
-      isBql
-        ? `${apartmentIncidents.length} cảnh báo đang chờ duyệt`
-        : `Cảnh báo an toàn tại ${positionName(apartment).toLowerCase()}`;
+  if (highTelemetry) {
+    bannerTitle = isBql && newestIncident
+      ? `${apartmentIncidents.length} cảnh báo đang chờ duyệt`
+      : newestIncident && !isBql
+        ? `Cảnh báo an toàn tại ${positionName(apartment).toLowerCase()}`
+        : "Số đo chạm ngưỡng nguy hiểm";
     bannerDescription = severity.description;
-  } else if (highTelemetry) {
-    bannerTitle = "Số đo chạm ngưỡng nguy hiểm";
+  } else if (newestIncident && severity.fromIncident) {
+    bannerTitle = isBql
+      ? `${apartmentIncidents.length} cảnh báo đang chờ duyệt`
+      : `Cảnh báo an toàn tại ${positionName(apartment).toLowerCase()}`;
     bannerDescription = severity.description;
   } else if (replay || paused) {
     bannerTitle = replay ? "Đang xem lại số đo" : "Đã tạm dừng theo dõi số đo";
@@ -290,7 +294,7 @@ function ApartmentDashboard({ apartment, incidents }: { apartment: string; incid
         severity={severity}
         title={bannerTitle}
         description={bannerDescription}
-        updatedAt={newestIncident ? lastEvidenceTime(newestIncident) : latest?.thoi_gian}
+        updatedAt={severity.updatedAt ?? latest?.thoi_gian}
         right={
           isBql && apartmentIncidents.length > 0 ? (
             <span className="status-banner__count">
@@ -305,6 +309,13 @@ function ApartmentDashboard({ apartment, incidents }: { apartment: string; incid
           )
         }
       />
+      {newestIncident && !highTelemetry && !severity.fromIncident ? (
+        <InlineNotice
+          tone="warning"
+          title={isBql ? "Còn sự cố chờ duyệt" : "Còn sự cố chưa xử lý"}
+          message="Số đo hiện tại đã về mức an toàn hơn. Sự cố trước đó vẫn chờ BQL xử lý, không còn là trạng thái căn hộ lúc này."
+        />
+      ) : null}
       {hallwayIncidents.map((incident) => {
         const decided = incident.trang_thai !== "cho_phe_duyet";
         return (
@@ -446,7 +457,7 @@ function ApartmentDashboard({ apartment, incidents }: { apartment: string; incid
       {!isBql ? (
         <section className="section">
           <ResidentAlertHistory apartment={apartment} />
-          {!isAlertKey(guidance.key) ? <SafetyGuidance severity={guidance} advice={newestIncident?.tu_van} /> : null}
+          {!isAlertKey(guidance.key) ? <SafetyGuidance severity={guidance} /> : null}
         </section>
       ) : null}
 

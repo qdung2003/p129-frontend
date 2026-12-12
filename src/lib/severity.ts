@@ -5,7 +5,7 @@ import type {
   SensorColumn,
   TelemetryRow,
 } from "../api/types";
-import { formatDateTime } from "./format";
+import { formatDateTime, isTelemetryStale } from "./format";
 
 /**
  * Mốc Thấp/Cao của T1 chỉ để chú thích biểu đồ. Mức phát hiện lấy từ backend,
@@ -297,6 +297,18 @@ export function severityFromHistoryRow(row: TelemetryRow): SeverityInfo | null {
   };
 }
 
-export function severityForApartment(incident?: Incident | null, reading?: TelemetryRow | null): SeverityInfo {
-  return incident ? severityFromIncident(incident) : severityFromTelemetry(reading);
+/** Trạng thái hiện tại lấy từ nhãn mới; sự cố chờ xử lý là dữ liệu riêng, không khóa mức căn hộ. */
+export function severityForApartment(
+  incident?: Incident | null, reading?: TelemetryRow | null,
+): SeverityInfo & { updatedAt: string | null; fromIncident: boolean } {
+  const current = isTelemetryStale(reading?.thoi_gian) ? null : reading;
+  const severity = severityFromTelemetry(current);
+  const evidenceAt = incident ? lastEvidenceTime(incident) : null;
+  if (current && severity.key !== "khong_du_du_lieu"
+    && (!evidenceAt || Date.parse(current.thoi_gian) >= Date.parse(evidenceAt))) {
+    return { ...severity, updatedAt: current.thoi_gian, fromIncident: false };
+  }
+  return incident
+    ? { ...severityFromIncident(incident), updatedAt: evidenceAt, fromIncident: true }
+    : { ...severity, updatedAt: current?.thoi_gian ?? null, fromIncident: false };
 }
