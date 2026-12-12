@@ -3,7 +3,7 @@ import { describeApiError, getApartmentReadings } from "../api/client";
 import type { Incident, TelemetryRow } from "../api/types";
 import { usePolling, type PollingState } from "../hooks/usePolling";
 import { ALL_POSITIONS, isTelemetryStale, positionName } from "../lib/format";
-import { severityForApartment } from "../lib/severity";
+import { severityFromTelemetry } from "../lib/severity";
 import { ErrorState, LoadingSkeleton } from "./states";
 
 type StatusFilter = "all" | "attention" | "safe";
@@ -21,12 +21,10 @@ interface RoomSelection {
 }
 
 function RoomResults({
-  rows, query, status, apartment, onSelect, incidents,
+  rows, query, status, apartment, onSelect,
 }: RoomSelection & { rows: TelemetryRow[]; query: string; status: StatusFilter }) {
-  const severityFor = (row: TelemetryRow) => severityForApartment(
-    incidents.find((incident) => incident.can_ho === row.can_ho),
-    isTelemetryStale(row.thoi_gian) ? null : row,
-  );
+  const severityFor = (row: TelemetryRow) =>
+    severityFromTelemetry(isTelemetryStale(row.thoi_gian) ? null : row);
   const results = rows.filter((row) => {
     const code = searchCode(row.can_ho);
     const matches = /^\d/.test(query) ? code.endsWith(query) : code.startsWith(query);
