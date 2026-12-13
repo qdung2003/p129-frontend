@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       proxy: {
         "/api/v1": {
-          target: env.API_PROXY_TARGET?.trim() || "https://p-129-backend.onrender.com",
+          target: env.API_PROXY_TARGET?.trim() || "http://127.0.0.1:8000",
           changeOrigin: true,
         },
       },

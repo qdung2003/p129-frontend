@@ -9,6 +9,14 @@ Dashboard cho 2 vai trò Cư dân / BQL. Số đo cảm biến, sự cố chờ 
 - Mã vị trí: `0` = hành lang chung, `1`–`4` = căn hộ; mặc định căn hộ `1`. Tìm theo mã (ví dụ `2` hoặc `0`) ngay trên dashboard.
 - HITL: `GET /su_co?trang_thai=cho_phe_duyet`, `POST /su_co/{id}/dong_y`, `POST /su_co/{id}/tu_choi`
 
+## Chạy toàn bộ local
+
+Từ gốc repo trên Windows, chạy `run --local`. Launcher khởi động frontend, backend và
+Supabase local (PostgreSQL + Auth trên Docker), không dùng Render/Supabase cloud và không
+đọc `.env` cloud. Cần Docker Desktop đang chạy, Node 20+ và `.venv` đã cài dependencies.
+Xem [hướng dẫn chạy local](../README.md#6-chạy-frontend-backend-và-database-local).
+Tài khoản demo: `bql`, `cudan1`–`cudan4`; mật khẩu `SentinelLocal123!` (chỉ local).
+
 ## Cấu hình
 
 ```powershell
@@ -19,7 +27,7 @@ Copy-Item .env.example .env
 ```dotenv
 VITE_DEFAULT_APARTMENT=1
 VITE_API_URL=/api/v1
-API_PROXY_TARGET=https://p-129-backend.onrender.com
+API_PROXY_TARGET=http://127.0.0.1:8000
 ```
 
 | Biến | Ý nghĩa |
@@ -28,7 +36,7 @@ API_PROXY_TARGET=https://p-129-backend.onrender.com
 | `API_PROXY_TARGET` | Backend đích của proxy Vite khi chạy `npm run dev`, không gồm `/api/v1`. Chỉ dùng phía Vite. |
 | `VITE_DEFAULT_APARTMENT` | Vị trí mặc định: `0` = hành lang chung, `1`–`4` = căn hộ. |
 
-Để dùng backend local, đặt `API_PROXY_TARGET=http://127.0.0.1:8000` và giữ `VITE_API_URL=/api/v1`. Để dùng backend Render, giữ cấu hình mẫu ở trên.
+Cấu hình mẫu dùng backend local. Để dùng backend Render thay thế, đặt `API_PROXY_TARGET=https://p-129-backend.onrender.com`; giữ `VITE_API_URL=/api/v1`. `run --local` luôn ghi đè về backend local.
 
 Khi deploy lên Vercel, `/api/v1` được chuyển tiếp theo `frontend/vercel.json`; `API_PROXY_TARGET` chỉ tác động tới dev server. Nếu hosting khác không có proxy/rewrite, đặt `VITE_API_URL=https://p-129-backend.onrender.com/api/v1` và cho phép origin frontend trong CORS của backend. `npm run preview` cũng cần URL API đầy đủ hoặc reverse proxy riêng.
 
