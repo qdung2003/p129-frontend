@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { describeApiError, getApartmentReadings } from "../api/client";
 import type { Incident, TelemetryRow } from "../api/types";
 import { usePolling, type PollingState } from "../hooks/usePolling";
-import { ALL_POSITIONS, isTelemetryStale, positionName } from "../lib/format";
+import { ALL_POSITIONS, formatNumber, isTelemetryStale, positionName } from "../lib/format";
 import { severityFromTelemetry } from "../lib/severity";
 import { ErrorState, LoadingSkeleton } from "./states";
 
@@ -48,7 +48,7 @@ function RoomResults({
                   aria-pressed={active} onClick={() => onSelect(row.can_ho)}>
                   <strong>{positionName(row.can_ho)}</strong>
                   <span className={`pill pill--${severity.tone} severity--${severity.key}`}>{severity.shortLabel}</span>
-                  <small>{row.nhiet_do ?? "—"} °C · Khói {row.khoi ?? "—"} ppm · Gas {row.gas ?? "—"} %LEL · Nước {row.nuoc ?? "—"} cm</small>
+                  <small>{formatNumber(row.nhiet_do)} °C · Khói {formatNumber(row.khoi)} ppm · Gas {formatNumber(row.gas)} %LEL · Nước {formatNumber(row.nuoc)} cm</small>
                 </button>
               </li>
             );

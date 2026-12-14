@@ -306,7 +306,13 @@ export function severityForApartment(
     && (!evidenceAt || Date.parse(current.thoi_gian) >= Date.parse(evidenceAt))) {
     return { ...severity, updatedAt: current.thoi_gian, fromIncident: false };
   }
-  return incident
-    ? { ...severityFromIncident(incident), updatedAt: evidenceAt, fromIncident: true }
+  const previous = reading && !current ? severityFromTelemetry(reading) : null;
+  const incidentSeverity = incident ? severityFromIncident(incident) : null;
+  const rank: Record<SeverityKey, number> = { khong_du_du_lieu: -1, an_toan: 0, thap: 1, trung_binh: 2, cao: 3, khan_cap: 4 };
+  if (previous && rank[previous.key] > 0 && (!incidentSeverity || rank[previous.key] > rank[incidentSeverity.key])) {
+    return { ...previous, updatedAt: reading!.thoi_gian, fromIncident: false };
+  }
+  return incidentSeverity
+    ? { ...incidentSeverity, updatedAt: evidenceAt, fromIncident: true }
     : { ...severity, updatedAt: current?.thoi_gian ?? null, fromIncident: false };
 }

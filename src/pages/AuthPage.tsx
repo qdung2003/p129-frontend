@@ -117,10 +117,7 @@ export function AuthPage({ signup }: { signup: boolean }) {
                 {pending ? "Đang xử lý…" : signup ? "Đăng ký" : "Đăng nhập"}
               </button>
             </form>
-            <p className="auth-switch">
-              {signup ? "Đã có tài khoản? " : "Chưa có tài khoản? "}
-              <AppLink href={signup ? "/login" : "/sign-up"}>{signup ? "Đăng nhập" : "Đăng ký"}</AppLink>
-            </p>
+            {signup ? <p className="auth-switch">Đăng ký hiện đã tắt. <AppLink href="/login">Đăng nhập</AppLink></p> : null}
           </>
         )}
       </div>

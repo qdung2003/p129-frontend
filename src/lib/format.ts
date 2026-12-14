@@ -134,6 +134,13 @@ export function detectionStatusLabel(status?: DetectionStatus | null): string {
   }
 }
 
+export function deadlineStatus(deadlineAt?: string | null, markedOverdue = false, now = Date.now()): string | null {
+  const deadline = deadlineAt ? Date.parse(deadlineAt) : NaN;
+  const remaining = Math.max(0, Math.ceil((deadline - now) / 1000));
+  if (markedOverdue || (Number.isFinite(deadline) && remaining === 0)) return "Đã quá hạn duyệt · Vẫn chờ BQL quyết định";
+  return Number.isFinite(deadline) ? `Còn ${Math.floor(remaining / 60)} phút ${remaining % 60} giây để duyệt` : null;
+}
+
 export function isTelemetryStale(
   measuredAt?: string | null,
   now = Date.now(),

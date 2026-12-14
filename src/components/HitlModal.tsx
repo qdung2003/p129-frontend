@@ -27,6 +27,7 @@ import {
   AnalysisCard,
   AutoActions,
   EvidenceTable,
+  HitlDeadline,
   SafetyGuidance,
 } from "./incident";
 import {
@@ -203,6 +204,7 @@ export function HitlModal({
         </header>
 
         <div className="modal__body">
+          {!readOnly ? <HitlDeadline incident={incident} /> : null}
           {decisionLocked ? (
             <div className="callout callout--warning" role="status">
               <strong>{(unlockable ? UNLOCKABLE_DECISION : UNCONFIRMED_DECISION).title}</strong>

@@ -17,6 +17,7 @@ import {
   AnalysisCard,
   AutoActions,
   EvidenceTable,
+  HitlDeadline,
   SafetyGuidance,
 } from "../components/incident";
 import { StatusBanner } from "../components/StatusBanner";
@@ -345,6 +346,7 @@ export function AlertDetailPage() {
 
       <div className="detail-grid">
         <div className="detail-main">
+          {isBql && !decision ? <HitlDeadline incident={incident} /> : null}
           <div className="panel">
             <div className="panel__head">
               <h2>Dấu hiệu phát hiện</h2>

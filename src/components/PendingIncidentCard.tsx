@@ -4,6 +4,7 @@ import { incidentReason, readingEvidence } from "../lib/incidentReason";
 import { pendingIncidentTiming, severityFromIncident } from "../lib/severity";
 import { AppLink } from "../router";
 import { ChevronRightIcon } from "./icons";
+import { HitlDeadline } from "./incident";
 
 export function PendingIncidentCard({ incident }: { incident: Incident }) {
   const severity = severityFromIncident(incident);
@@ -26,6 +27,7 @@ export function PendingIncidentCard({ incident }: { incident: Incident }) {
         <span>{pendingIncidentTiming(incident)}</span>
         <span>{formatProposals(incident.hanh_dong_de_xuat)}</span>
       </div>
+      <HitlDeadline incident={incident} />
       <span className="incident-card__cta">
         Xem và duyệt
         <ChevronRightIcon size={16} />

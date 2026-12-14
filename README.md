@@ -90,23 +90,23 @@ Kiểm tra nhanh:
 
 - Dashboard tự tải số đo và cảnh báo chờ duyệt mỗi 3 giây. Điều khiển cảm biến hỗ trợ Tạm dừng, Tiếp tục và Phát lại số đo. Chế độ phát lại chiếu từng bản ghi lịch sử cách nhau 3 giây, với nút bước thủ công.
 - Xu hướng 24 mẫu gần nhất cho nhiệt độ, khói, gas và mức nước.
-- Bảng 8 bản ghi cảm biến gần đây với trạng thái suy ra từ ngưỡng demo `40 °C` / `20 ppm`.
+- Trạng thái căn hộ ưu tiên `ket_qua_rule.muc_rule` của số đo mới (≤ 30 giây, không cũ hơn bằng chứng cuối sự cố); không tự phân mức từ ngưỡng demo `40 °C` / `20 ppm`. Sự cố chờ duyệt vẫn giữ mức và danh sách xử lý riêng, không ghi đè trạng thái số đo mới; thiếu kết quả rule hoặc số đo cũ thì giữ cảnh báo sự cố.
 - **Lịch sử BQL** tại `/lich-su/su-co` đọc sự cố và quyết định đã lưu, lọc theo căn hộ, trạng thái và ngày quyết định (giờ Việt Nam) qua API. Chi tiết chứa bằng chứng, phân tích, người xử lý và kết quả thực thi.
 - **Lịch sử cảm biến** tại `/lich-su/cam-bien` (chỉ BQL) đọc `GET /telemetry/lich_su` theo khoảng thời gian:
   - 1 giờ: từng số đo;
   - 24 giờ: mỗi phút;
   - 7 ngày: mỗi 10 phút.
 
-  Ở 24 giờ và 7 ngày, mỗi dòng là giá trị cao nhất trong mốc. Mức độ lấy từ nhãn T1/T2/T3 đã ghi (`muc_canh_bao`); dòng gộp lấy mức cao nhất trong mốc. Mốc cũ hơn 00:00 hôm qua không còn nhãn nên hiện "—". Bảng hiện 300 dòng mới nhất, còn Xuất CSV lấy đủ, kể cả cột mức.
+  Ở 24 giờ và 7 ngày, mỗi dòng là giá trị cao nhất trong mốc. `muc_canh_bao` lịch sử hiện lấy max 8 nhãn thô T1/T2 sau khi xét T3; dòng gộp lấy max trong mốc. Mức này **có thể khác `muc_rule` realtime**, vì realtime dùng `s = T1 + T2/2` rồi gộp cháy/gas/nước; lịch sử không tái tạo mức giữ của đầu dò lỗi. Mốc cũ hơn 00:00 hôm qua không còn nhãn nên hiện "—". Bảng hiện 300 dòng mới nhất, còn Xuất CSV lấy đủ, kể cả cột mức. Chi tiết: [logic cảm biến](../docs/detection_architecture.md#31-ba-đại-lượng-t1-t2-t3).
 - Chi tiết sự cố hiển thị bằng chứng gốc, nhận định, nguồn phân tích và giới hạn.
 - BQL duyệt/từ chối qua API thật. Khi từ chối, nhập lý do để lưu và đối chiếu trong lịch sử.
 - Xử lý lỗi mạng và `401/403/404/409/422/500/502/503` của backend.
 
 ## Giới hạn còn lại
 
-- Backend chưa trả `muc_do`; UI hiển thị mức độ suy ra từ bằng chứng. Bộ lọc mức độ cho lịch sử sự cố cần API hỗ trợ truy vấn trường này.
+- Số đo realtime dùng `ket_qua_rule.muc_rule`; sự cố dùng `muc_do` backend trả về. Chỉ bản ghi sự cố cũ thiếu `muc_do` mới lấy mức từ bằng chứng; không dùng cách suy ngưỡng demo thay cho kết quả T1/T2/T3 hiện hành.
 - Kho sự cố Supabase cần chạy `backend/src/sql/create_table.sql` → `alter_table.sql` → `function_cron.sql`, và khóa phía backend. Xem [cấu hình Supabase](../docs/supabase.md).
-- Gas và nước chỉ hiển thị telemetry; chưa có phân tích tương quan (G-8).
+- Nhiệt, khói, gas và nước đều được bộ phát hiện T1/T2/T3 xét; không suy mức từ giá trị tức thời trên UI. Các dòng lịch sử chỉ có `muc_canh_bao` vẫn dùng max nhãn thô, khác phép gộp realtime; dòng có `ket_qua_rule` đầy đủ thì UI ưu tiên kết quả đó.
 - Supabase Auth xác thực phiên và phân quyền giao diện theo hồ sơ. Các tuyến FastAPI hiện chưa có lớp RBAC tương ứng.
 
 ## Kiểm tra

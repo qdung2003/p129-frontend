@@ -151,7 +151,7 @@ export function ChatWidget() {
                 Xin chào! Tôi trả lời về số liệu cảm biến (nhiệt độ, khói, gas, mực nước), hiện tại và lịch sử.
               </p>
               <p className="chat__note">
-                &ldquo;Hiện tại&rdquo; là bản ghi mới nhất trong cơ sở dữ liệu, có thể trễ khoảng 20–40 phút so với giờ thực.
+                Số đo mới nhất có thể bị trễ; kiểm tra thời điểm đo và theo dõi Tổng quan khi cần trạng thái trực tiếp.
               </p>
               <p className="chat__note">
                 Đây là trợ lý AI, có thể trả lời sai và không thay thế chuông báo động. Nếu nghi ngờ nguy hiểm, hãy rời khỏi

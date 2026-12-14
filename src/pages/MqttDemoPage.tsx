@@ -89,6 +89,9 @@ export function MqttDemoPage() {
               </button>
             ))}
           </div>
+          <button type="button" className="btn btn--secondary btn--sm" disabled={busy} onClick={() => void gui(true)}>
+            Trở về số đo nền an toàn
+          </button>{" "}
           <button type="button" className="btn btn--secondary btn--sm" disabled={busy} onClick={() => void gui(false)}>
             Dừng
           </button>

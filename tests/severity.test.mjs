@@ -17,6 +17,15 @@ for (const name of ["format", "severity"]) {
   writeFileSync(join(compiled, `${name}.js`), outputText);
 }
 const { severityForApartment, severityFromIncident } = createRequire(import.meta.url)(join(compiled, "severity.js"));
+const { deadlineStatus } = createRequire(import.meta.url)(join(compiled, "format.js"));
+
+test("hạn duyệt đếm ngược và hiển thị quá hạn", () => {
+  const now = Date.parse("2026-12-14T00:00:00Z");
+  assert.equal(deadlineStatus("2026-12-14T00:01:05Z", false, now), "Còn 1 phút 5 giây để duyệt");
+  assert.match(deadlineStatus("2026-12-14T00:00:00Z", false, now), /Đã quá hạn/);
+  assert.match(deadlineStatus(null, true, now), /Đã quá hạn/);
+  assert.equal(deadlineStatus(null, false, now), null);
+});
 
 const columns = ["nhiet_do_C", "khoi_ppm", "gas_pct_lel", "muc_nuoc_cm"];
 const levels = (level) => Object.fromEntries(columns.map((column) => [column, level]));
@@ -73,6 +82,13 @@ test("số đo quá 30 giây không hạ mức sự cố chưa xử lý", () => 
   const row = { ...reading(0), thoi_gian: new Date(Date.now() - 31_000).toISOString() };
   assert.equal(severityForApartment(incident, row).key, "khan_cap");
   assert.equal(severityForApartment(null, row).key, "khong_du_du_lieu");
+});
+
+test("giữ cảnh báo cuối khi mất tín hiệu và không có sự cố", () => {
+  const row = { ...reading(4), thoi_gian: new Date(Date.now() - 60_000).toISOString() };
+  assert.equal(severityForApartment(null, row).key, "khan_cap");
+  assert.equal(severityForApartment({ ...incident, muc_do: "cao" }, row).key, "khan_cap");
+  assert.equal(severityForApartment(incident, { ...row, ket_qua_rule: null }).key, "khan_cap");
 });
 
 test("không có số đo vẫn giữ mức sự cố, không có cả hai thì Thiếu dữ liệu", () => {

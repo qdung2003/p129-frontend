@@ -3,16 +3,19 @@ import type {
   Evidence,
   HandledAction,
   IncidentAdvice,
+  Incident,
   ProposedAction,
 } from "../api/types";
 import {
   formatAction,
+  deadlineStatus,
   formatDateTime,
   formatIncidentTypes,
   formatNumber,
   formatSource,
 } from "../lib/format";
 import { evidenceLabels, type SeverityInfo } from "../lib/severity";
+import { useNow } from "../hooks/useNow";
 import { AlertTriangleIcon, InfoIcon, ShieldIcon } from "./icons";
 
 export function EvidenceTable({ evidence }: { evidence: Evidence[] }) {
@@ -253,6 +256,23 @@ export function AdviceCard({ advice }: { advice?: IncidentAdvice | null }) {
   );
 }
 
+export function HitlDeadline({ incident }: { incident: Incident }) {
+  const deadline = incident.han_duyet_luc ? Date.parse(incident.han_duyet_luc) : NaN;
+  const pending = incident.trang_thai === "cho_phe_duyet";
+  const now = useNow(1000, pending && Number.isFinite(deadline));
+  if (!pending) return null;
+  const status = deadlineStatus(incident.han_duyet_luc, incident.qua_han_duyet, now);
+  const priority = incident.muc_uu_tien === "khan_cap" && incident.muc_do !== "khan_cap";
+  if (!status && !priority && !incident.thong_bao_bql) return null;
+  return <div className="callout callout--warning" role="status">
+    <div>
+      {priority ? <strong>Ưu tiên Khẩn cấp · </strong> : null}
+      {status ? <strong>{status}</strong> : null}
+      {incident.thong_bao_bql ? <p>{incident.thong_bao_bql}</p> : null}
+    </div>
+  </div>;
+}
+
 export function SafetyGuidance({
   severity,
   advice,
@@ -271,7 +291,7 @@ export function SafetyGuidance({
     <div className="panel">
       <div className="panel__head">
         <h2>Hướng dẫn xử lý</h2>
-        <span className="chip chip--muted">{byType ? "Theo loại sự cố" : "An toàn chung"}</span>
+        <span className="chip chip--muted">{byType ? "Theo loại sự cố" : severity.key === "khong_du_du_lieu" ? "Thiếu dữ liệu" : "Theo mức cảnh báo"}</span>
       </div>
       <div className="guidance-head">
         <span className="guidance-head__icon">
@@ -287,7 +307,7 @@ export function SafetyGuidance({
       {extra.length ? (
         <>
           <div className="guidance-head">
-            <span className="chip chip--brand">Gợi ý của AI</span>
+            <span className={`chip chip--${advice?.nguon === "llm" ? "brand" : "muted"}`}>{advice?.nguon === "llm" ? "Gợi ý của AI" : "Soạn sẵn theo luật"}</span>
             <strong>Hướng dẫn bổ sung</strong>
           </div>
           <ul className="guidance-list">

@@ -43,7 +43,6 @@ import {
   sensorDetectionNote,
   sensorLevel,
   severityForApartment,
-  severityFromTelemetry,
   type SensorKey,
 } from "../lib/severity";
 import { AppLink, navigate } from "../router";
@@ -192,18 +191,18 @@ function ApartmentDashboard({ apartment, incidents }: { apartment: string; incid
   const hallwayIncidents = showHallway ? hallwayAlerts(hallwayHistory.data ?? [], Date.now()) : [];
   const liveReading = liveRows?.[0];
   const currentReading = liveReading && !isTelemetryStale(liveReading.thoi_gian) ? liveReading : null;
-  const severity = severityForApartment(newestIncident, currentReading);
-  const readingSeverity = severityFromTelemetry(currentReading);
-  const guidance = isAlertKey(severity.key)
-    ? (readingSeverity.key === "khan_cap" ? readingSeverity : severity)
-    : readingSeverity;
+  const severity = severityForApartment(newestIncident, liveReading);
+  const guidance = severity;
   const highTelemetry = isAlertKey(severity.key);
   const critical = guidance.key === "khan_cap";
 
   let bannerTitle: string;
   let bannerDescription: string;
 
-  if (highTelemetry) {
+  if (stale && severity.key !== "an_toan" && severity.key !== "khong_du_du_lieu") {
+    bannerTitle = "Mất tín hiệu sau cảnh báo";
+    bannerDescription = `Mức cảnh báo cuối: ${severity.label}. Số đo đã quá 30 giây; chưa thể xác nhận tình trạng hiện tại. ${severity.description}`;
+  } else if (highTelemetry) {
     bannerTitle = isBql && newestIncident
       ? `${apartmentIncidents.length} cảnh báo đang chờ duyệt`
       : newestIncident && !isBql
