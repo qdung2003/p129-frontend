@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { CHAT_MAX_CHARS, describeChatError, sendChatFeedback, sendChatMessage, type ChatTurn } from "../api/chat";
+import { AppLink } from "../router";
 import { useRole } from "../state/role";
 import "./ChatWidget.css";
 
@@ -13,6 +14,7 @@ interface Message {
   requestId?: string;
   stale?: boolean;
   rating?: "up" | "down";
+  link?: { path: string; label: string } | null;
 }
 
 const SUGGESTIONS_BQL = [
@@ -82,6 +84,7 @@ export function ChatWidget() {
             asOf: reply.data_as_of,
             requestId: reply.request_id || undefined,
             stale: reply.stale,
+            link: reply.link,
           },
         ]);
       } catch (error) {
@@ -154,8 +157,10 @@ export function ChatWidget() {
                 Số đo mới nhất có thể bị trễ; kiểm tra thời điểm đo và theo dõi Tổng quan khi cần trạng thái trực tiếp.
               </p>
               <p className="chat__note">
-                Đây là trợ lý AI, có thể trả lời sai và không thay thế chuông báo động. Nếu nghi ngờ nguy hiểm, hãy rời khỏi
-                khu vực, gọi 114 và báo BQL.
+                Đây là trợ lý AI, có thể trả lời sai và không thay thế chuông báo động.{" "}
+                {isBql
+                  ? "Nếu nghi ngờ nguy hiểm, hãy sơ tán người, gọi 114 và xử lý theo quy trình của BQL."
+                  : "Nếu nghi ngờ nguy hiểm, hãy rời khỏi khu vực, gọi 114 và báo BQL."}
               </p>
             </div>
 
@@ -184,6 +189,11 @@ export function ChatWidget() {
                     Dữ liệu mới nhất đến {formatAsOf(m.asOf)}
                     {m.stale ? " · có thể đã cũ" : ""}
                   </small>
+                ) : null}
+                {m.link ? (
+                  <AppLink href={m.link.path} className="btn btn--secondary btn--sm chat__link" onClick={() => setOpen(false)}>
+                    {m.link.label}
+                  </AppLink>
                 ) : null}
                 {m.role === "assistant" && m.requestId && !m.isError ? (
                   <div className="chat__rate" role="group" aria-label="Đánh giá câu trả lời">

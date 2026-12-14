@@ -22,6 +22,8 @@ export interface ChatReply {
   request_id: string;
   // true nếu backend đã tự thêm cảnh báo "bản ghi mới nhất đã cũ".
   stale: boolean;
+  // Nút mở trang xem tiếp (vd BQL hỏi về sự cố -> "Mở Lịch sử sự cố"); null nếu không có.
+  link: { path: string; label: string } | null;
 }
 
 function authHeaders(): Record<string, string> {
@@ -91,6 +93,10 @@ export async function sendChatMessage(
     data_as_of: typeof reply.data_as_of === "string" ? reply.data_as_of : null,
     request_id: typeof reply.request_id === "string" ? reply.request_id : "",
     stale: reply.stale === true,
+    link:
+      reply.link && typeof reply.link.path === "string" && reply.link.path.startsWith("/") && typeof reply.link.label === "string"
+        ? { path: reply.link.path, label: reply.link.label }
+        : null,
   };
 }
 

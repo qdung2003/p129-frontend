@@ -145,6 +145,11 @@
   color: var(--alert);
   font-weight: 600;
 }
+.chat__link {
+  display: inline-block;
+  margin-top: 8px;
+  text-decoration: none;
+}
 .chat__rate {
   display: flex;
   align-items: center;
